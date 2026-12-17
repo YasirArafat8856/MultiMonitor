@@ -1,0 +1,26 @@
+# Codemagic CI — builds both debug APKs independently of GitHub Actions.
+# Free tier, no payment method required. Setup: https://codemagic.io
+# After a build, download the APKs from the run's "Artifacts" section.
+workflows:
+  android-apks:
+    name: MultiMonitor debug APKs
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      java: 17
+    triggering:
+      events:
+        - push
+    scripts:
+      - name: Point Gradle at the SDK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+      - name: Generate Gradle wrapper (8.9)
+        script: |
+          gradle wrapper --gradle-version 8.9
+      - name: Build debug APKs
+        script: |
+          ./gradlew :app-primary:assembleDebug :app-secondary:assembleDebug --no-daemon --stacktrace
+    artifacts:
+      - app-primary/build/outputs/apk/**/*.apk
+      - app-secondary/build/outputs/apk/**/*.apk
